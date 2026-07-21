@@ -33,3 +33,6 @@ models:
       - name: partkey
         tests:
           - not_null
+
+  - name: active_users_count
+    description: "Thống kê tổng số lượng người dùng active."
