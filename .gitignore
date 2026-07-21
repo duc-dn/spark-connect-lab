@@ -1,0 +1,30 @@
+# Python Virtual Environment
+venv/
+.venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+
+# dbt Generated Folders
+dbt_lab/target/
+dbt_lab/logs/
+dbt_lab/dbt_packages/
+dbt_lab/dbt_modules/
+
+# Local Python Testing / Scratch Scripts
+test_*.py
+test_query.py
+test_region.py
+test_catalogs.py
+test_sql_demo.py
+test_conn.py
+
+# Kubernetes private keys or local override files
+k8s/*private*
+*.local

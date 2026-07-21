@@ -1,0 +1,35 @@
+version: 2
+
+sources:
+  - name: sql_demo_source
+    schema: stress_test
+    tables:
+      - name: active_users
+        columns:
+          - name: user_id
+            tests:
+              - unique
+              - not_null
+
+  - name: tpch_demo_source
+    schema: tpch_demo
+    tables:
+      - name: lineitem_partitioned
+
+models:
+  - name: active_users_model
+    description: "Một model mẫu đọc dữ liệu từ Iceberg Source"
+    columns:
+      - name: user_id
+        tests:
+          - not_null
+
+  - name: lineitem_transformed
+    description: "Bảng biến đổi thông tin lineitem với các trường tính toán mới như net_price, total_charge."
+    columns:
+      - name: orderkey
+        tests:
+          - not_null
+      - name: partkey
+        tests:
+          - not_null

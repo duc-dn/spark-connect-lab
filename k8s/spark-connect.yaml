@@ -1,0 +1,69 @@
+apiVersion: sparkoperator.k8s.io/v1alpha1
+kind: SparkConnect
+metadata:
+  name: my-spark-connect
+  namespace: spark-operator
+spec:
+  sparkVersion: 4.0.1
+  image: "docker.io/library/spark:4.0.1"
+  sparkConf:
+    # Cấu hình tải package Iceberg Runtime và AWS bundle cho Spark 4.0 (Scala 2.13)
+    spark.jars.packages: "org.apache.iceberg:iceberg-spark-runtime-4.0_2.13:1.10.0,org.apache.iceberg:iceberg-aws-bundle:1.10.0"
+    spark.jars.ivy: "/tmp/.ivy2"
+    spark.sql.defaultCatalog: "sql_demo"
+    
+    # -------------------------------------------------------------
+    # CATALOG 1: sql_demo (Metastore hms-sql-demo)
+    # -------------------------------------------------------------
+    spark.sql.catalog.sql_demo: "org.apache.iceberg.spark.SparkCatalog"
+    spark.sql.catalog.sql_demo.type: "hive"
+    spark.sql.catalog.sql_demo.uri: "thrift://hms-sql-demo-vr25-service.vnpt-ai-oh6b.svc.cluster.local:9083"
+    spark.sql.catalog.sql_demo.io-impl: "org.apache.iceberg.aws.s3.S3FileIO"
+    spark.sql.catalog.sql_demo.s3.endpoint: "<YOUR_S3_ENDPOINT>"
+    spark.sql.catalog.sql_demo.s3.path-style-access: "true"
+    spark.sql.catalog.sql_demo.s3.access-key-id: "<YOUR_SQL_DEMO_S3_ACCESS_KEY>"
+    spark.sql.catalog.sql_demo.s3.secret-access-key: "<YOUR_SQL_DEMO_S3_SECRET_KEY>"
+    spark.sql.catalog.sql_demo.s3.region: "us-east-1"
+    spark.sql.catalog.sql_demo.client.region: "us-east-1"
+
+    # -------------------------------------------------------------
+    # CATALOG 2: goconnect (Metastore hms-goconnect)
+    # -------------------------------------------------------------
+    spark.sql.catalog.goconnect: "org.apache.iceberg.spark.SparkCatalog"
+    spark.sql.catalog.goconnect.type: "hive"
+    spark.sql.catalog.goconnect.uri: "thrift://hms-goconnect-duyq-service.vnpt-ai-oh6b.svc.cluster.local:9083"
+    spark.sql.catalog.goconnect.io-impl: "org.apache.iceberg.aws.s3.S3FileIO"
+    spark.sql.catalog.goconnect.s3.endpoint: "<YOUR_S3_ENDPOINT>"
+    spark.sql.catalog.goconnect.s3.path-style-access: "true"
+    spark.sql.catalog.goconnect.s3.access-key-id: "<YOUR_GOCONNECT_S3_ACCESS_KEY>"
+    spark.sql.catalog.goconnect.s3.secret-access-key: "<YOUR_GOCONNECT_S3_SECRET_KEY>"
+    spark.sql.catalog.goconnect.s3.region: "us-east-1"
+    spark.sql.catalog.goconnect.client.region: "us-east-1"
+
+  server:
+    service:
+      metadata:
+        name: my-spark-connect-server
+      spec:
+        type: NodePort
+        ports:
+          - name: spark-connect-grpc
+            port: 15002
+            targetPort: 15002
+            nodePort: 30002
+    template:
+      spec:
+        containers:
+        - name: spark-kubernetes-driver
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: 1000m
+              memory: 2Gi
+        serviceAccount: spark-connect-sa
+  executor:
+    instances: 2
+    cores: 1
+    memory: "1g"

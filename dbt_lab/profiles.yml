@@ -1,0 +1,10 @@
+dbt_lab:
+  target: dev
+  outputs:
+    dev:
+      type: spark
+      method: session
+      schema: stress_test
+      host: localhost
+      server_side_parameters:
+        spark.remote: "sc://localhost:32403"
